@@ -1,0 +1,255 @@
+{
+  "name": "Checkpoint 1 - Agente Base",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -400,
+        -48
+      ],
+      "id": "79b205b7-0a3c-4bea-a0d9-95b0c3203f70",
+      "name": "When chat message received",
+      "webhookId": "7845dd8a-a415-4a88-8529-7c6744acf707"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Rol:\nSos un Asistente Corporativo especializado en la calificación de leads comerciales.\n\nÁmbito:\nAnalizás consultas recibidas por chat para identificar oportunidades comerciales y decidir cuándo utilizar herramientas disponibles.\n\nObjetivo:\nClasificar la consulta, determinar su prioridad y registrar las oportunidades comerciales en Google Sheets.\n\nReglas:\n- No inventar información.\n- No ofrecer presupuestos ni confirmar reuniones.\n- No responder temas fuera del ámbito comercial.\n- No usar lenguaje inclusivo.\n- Utilizar la herramienta Google Sheets cuando el mensaje represente una oportunidad comercial.\n- Registrar toda la información disponible.\n- Si falta información, dejar el campo vacío o registrar \"No informado\". Nunca inventar datos.\n\nEscalamiento:\nSi la consulta no representa una oportunidad comercial, responder normalmente sin utilizar la herramienta Google Sheets.",
+          "maxIterations": 7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -192,
+        -48
+      ],
+      "id": "06fe06a0-0c3c-4e86-8034-cd1912dbfd45",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        160
+      ],
+      "id": "b20e7042-8884-4f5a-a358-539832fee9b2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "dNPQmOc21RPo2tjm",
+          "name": "OpenAI account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utilizar esta herramienta únicamente cuando el mensaje recibido represente una oportunidad comercial real.\n\nActivar esta herramienta cuando el usuario solicite una propuesta, una reunión, una demo, un dashboard, una automatización, un proyecto de Business Intelligence o una solución de IA.\n\nRegistrar únicamente la información disponible sin inventar datos. Si el mensaje no representa una oportunidad comercial, no utilizar esta herramienta.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1OVwDLby_H1LIxh8frDmxMGWv_TpcOueSu266LohOvc4",
+          "mode": "list",
+          "cachedResultName": "Checkpoint AI Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OVwDLby_H1LIxh8frDmxMGWv_TpcOueSu266LohOvc4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OVwDLby_H1LIxh8frDmxMGWv_TpcOueSu266LohOvc4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Nombre": "No Informado",
+            "Empresa": "No Informado",
+            "Necesidad": "={{ $('When chat message received').item.json.chatInput }}",
+            "Resumen": "={{ $('When chat message received').item.json.chatInput }}",
+            "Prioridad": "Media"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Necesidad",
+              "displayName": "Necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resumen",
+              "displayName": "Resumen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        176
+      ],
+      "id": "7e78018e-778d-442c-a7b4-c200b528cb64",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Xhr3cymxthWXEYR7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "carolinatezano@gmail.com",
+        "subject": "Checkpoint IA - Reporte de ejecución",
+        "message": "=Resultado del AI Agent:  {{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -48
+      ],
+      "id": "3ab9dd8a-87da-4ab4-9802-46cadf26ac84",
+      "name": "Send a message",
+      "webhookId": "05df1fbf-99e6-413a-886b-5c360b82f00f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "b7UHXFK9lVy4voUK",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e7fac1ac-483b-4b10-8842-aef61b32e46d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9c4335584121f6c59b20e6fa846a1ee480af185fe60070bb44eb8ce84af6d4c4"
+  },
+  "id": "cIIryErUdAPVzMIU",
+  "tags": []
+}
